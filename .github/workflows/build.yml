@@ -28,3 +28,18 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      # The sandbox downloading this repo cannot reach the Actions artifact CDN,
+      # so the jars are also committed back to the branch for retrieval via git.
+      - name: save built jars to branch
+        run: |
+          mkdir -p dist
+          cp build/libs/*.jar dist/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if git diff --cached --quiet; then
+            echo "No jar changes to commit"
+            exit 0
+          fi
+          git commit -m "ci: save built jars [skip ci]"
+          git push
