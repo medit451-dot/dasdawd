@@ -6,6 +6,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -42,4 +45,7 @@ jobs:
             exit 0
           fi
           git commit -m "ci: save built jars [skip ci]"
-          git push
+          if ! out=$(git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}" 2>&1); then
+            echo "::error::git push failed: ${out}"
+            exit 1
+          fi
